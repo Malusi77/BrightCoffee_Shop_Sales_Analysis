@@ -1,0 +1,36 @@
+SELECT 
+      transaction_date, --From original table
+      DAYNAME(transaction_date) AS day_name, 
+      MONTHNAME(transaction_date) AS month_name,
+
+--Sales Metrics
+      COUNT(transaction_id) AS number_of_sales, 
+      SUM(transaction_qty) AS units_sold, 
+      COUNT(DISTINCT product_id) AS unique_products, 
+      COUNT(DISTINCT store_id) AS number_of_stores,
+
+--Total Revenue
+      ROUND(SUM(transaction_qty*CAST(REPLACE(unit_price,',','.')AS DOUBLE)),2) AS total_revenue,
+
+--Classifying the day
+      CASE
+         WHEN DAYNAME(transaction_date) IN ('Sat','Sun') 
+         THEN 'Weekend'
+         WHEN DAYNAME(transaction_date) IN ('Monday','Tuesday','Wednesday','Thursday','Friday') 
+         THEN 'Weekday'
+      END AS day_classification,
+
+--Classifying the transaction_time
+      CASE
+         WHEN HOUR(transaction_time) BETWEEN 6 AND 11 THEN 'Morning'
+         WHEN HOUR(transaction_time) BETWEEN 12 AND 16 THEN 'Afternoon'
+         WHEN HOUR(transaction_time) BETWEEN 17 AND 20 THEN 'Evening'
+         ELSE 'Night'
+      END AS time_of_day,
+
+      store_location, product_category, product_type, product_detail
+
+FROM `bright_coffee_shop_sales`.`default`.`bright_coffee_shop_sales`
+GROUP BY ALL;
+
+    
